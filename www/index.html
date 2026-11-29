@@ -75,8 +75,9 @@ const idbSet=async(k,v)=>{const d=await idb;return new Promise(r=>{const t=d.tra
 let DB={},THR={},W=[],hl,stream,paused=false,rec=null;const buf=[];
 const v=$("v"),c=$("c"),ctx=c.getContext("2d"),msg=t=>$("st").textContent=t;
 // Ovoz
-async function speak(t){try{const P=window.Capacitor?.Plugins?.TextToSpeech;if(P)await P.speak({text:t,lang:S.tts,rate:.9});else{const u=new SpeechSynthesisUtterance(t);u.lang=S.tts;speechSynthesis.speak(u)}}catch(e){msg("Ovoz: "+(e.message||e))}}
-// Sozlamalar va til
+const TTS=window.Capacitor?.registerPlugin?.("TextToSpeech");
+async function speak(t){try{if(TTS){await TTS.speak({text:t,lang:S.tts,rate:0.9,pitch:1,volume:1,category:"ambient"})}else{const u=new SpeechSynthesisUtterance(t);u.lang=S.tts;speechSynthesis.speak(u)}}catch(e){msg("Ovoz xatosi: "+(e.message||e))}}
+$("ttest").onclick=()=>speak("Salom");// Sozlamalar va til
 function apply(){document.documentElement.dataset.theme=S.theme;$("main").style.setProperty("--fs",S.font+"px");
 document.querySelectorAll("[data-i]").forEach(e=>e.textContent=T[S.lang][e.dataset.i]);
 $("sth").value=S.theme;$("sfs").value=S.font;$("sui").value=S.lang;$("stt").value=S.tts;$("sh").value=S.hands;$("sa").checked=S.auto;render()}
