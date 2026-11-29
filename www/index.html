@@ -1,91 +1,143 @@
 <!DOCTYPE html>
-<html lang="uz">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<html lang="uz"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Imo-tili</title>
 <style>
-  html,body{margin:0;height:100%;background:#0f1a17;color:#fff;font-family:system-ui,sans-serif}
-  #wrap{position:relative;width:100%;max-width:640px;margin:0 auto;padding-top:env(safe-area-inset-top)}
-  video,canvas{width:100%;display:block;transform:scaleX(-1)}
-  canvas{position:absolute;left:0;top:env(safe-area-inset-top)}
-  #info{padding:12px 16px;font-size:16px;line-height:1.6}
-  #status{color:#3ddc97;font-weight:600}
-  #err{color:#ff6b6b}
-</style>
-</head>
-<body>
-<div id="wrap">
-  <video id="v" autoplay playsinline muted></video>
-  <canvas id="c"></canvas>
+:root{--bg:#0f1a17;--card:#17231f;--tx:#fff;--ac:#1f9d6b;--mu:#8fa39b}
+[data-theme=light]{--bg:#f3f7f5;--card:#fff;--tx:#14211c;--ac:#17875a;--mu:#5c6e66}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font-family:system-ui,sans-serif}
+body{display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+#cam{position:relative;height:36vh;background:#000;flex:none}
+#cam video,#cam canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#cam.m video,#cam.m canvas{transform:scaleX(-1)}
+#bar{position:absolute;left:8px;right:8px;top:8px;display:flex;gap:6px;align-items:center}
+#bar .sp{flex:1}
+.pill{background:#000a;color:#fff;border-radius:20px;padding:6px 12px;font-size:13px}
+button,.btn{font:inherit;border:0;border-radius:12px;padding:10px 14px;background:var(--ac);color:#fff;display:inline-block;text-decoration:none}
+.g{background:var(--card)!important;color:var(--tx)!important;border:1px solid #8884!important}
+#main{flex:1;overflow:auto;padding:12px;font-size:var(--fs,18px)}
+section{display:none}section.on{display:block}
+.card{background:var(--card);border-radius:16px;padding:12px;margin-bottom:12px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--ac);border-radius:20px;padding:4px 6px 4px 12px;margin:4px}
+.chip button{padding:4px 8px;border-radius:50%}
+nav{display:flex;flex:none;background:var(--card);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;background:none;color:var(--mu);border-radius:0;padding:14px 4px;font-size:14px}
+nav button.on{color:var(--ac);font-weight:700}
+select,input[type=text],input[type=range]{width:100%;font:inherit;padding:10px;border-radius:10px;border:1px solid #8886;background:var(--bg);color:var(--tx);margin:6px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}
+.vid img{width:100%;border-radius:12px;margin-top:8px}
+</style></head><body>
+<div id="cam"><video id="v" autoplay playsinline muted></video><canvas id="c"></canvas>
+<div id="bar"><span class="pill" id="st">…</span><span class="pill" id="fp"></span><span class="sp"></span>
+<button class="g" id="flip">🔄</button><button class="g" id="pz">⏸</button></div></div>
+<div id="main">
+<section id="home" class="on">
+<div class="card" id="sent" style="min-height:90px"></div>
+<div class="row"><button id="all" data-i="all"></button><button class="g" id="undo">⌫</button><button class="g" id="clr">🗑</button></div>
+<p id="dbg" style="color:var(--mu);font-size:13px"></p>
+</section>
+<section id="learn">
+<div class="card"><b data-i="teach"></b>
+<select id="wsel"></select><input type="text" id="wcus" placeholder="+ o'z so'zingiz">
+<div class="row"><button id="brec" data-i="rec"></button><button class="g" id="bdel" data-i="del"></button></div>
+<p id="wcnt" style="color:var(--mu)"></p></div>
+<div class="card"><b data-i="vids"></b>
+<input type="text" id="vurl" placeholder="https://youtube.com/watch?v=...">
+<div class="row"><button id="vadd" data-i="add"></button>
+<a class="btn g" target="_blank" href="https://www.youtube.com/results?search_query=ibrat+farzandlari+imo+ishora+tili" data-i="search"></a></div>
+<div id="vl"></div></div>
+</section>
+<section id="set"><div class="card">
+<div data-i="theme"></div><select id="sth"><option value="dark">🌙</option><option value="light">☀️</option></select>
+<div data-i="font"></div><input type="range" id="sfs" min="14" max="28">
+<div data-i="ui"></div><select id="sui"><option value="uz">O'zbekcha</option><option value="ru">Русский</option><option value="en">English</option></select>
+<div data-i="tts"></div><select id="stt"><option>uz-UZ</option><option>ru-RU</option><option>en-US</option><option>tr-TR</option></select>
+<div data-i="hands"></div><select id="sh"><option>1</option><option>2</option></select>
+<label><input type="checkbox" id="sa"> <span data-i="auto"></span></label></div>
+<button class="g" id="rst" data-i="reset"></button></section>
 </div>
-<div id="info">
-  <div id="status">Yuklanmoqda…</div>
-  <div id="stats"></div>
-  <div id="err"></div>
-</div>
+<nav><button class="on" data-t="home" data-i="home"></button><button data-t="learn" data-i="learn"></button><button data-t="set" data-i="set"></button></nav>
 <script type="module">
-import { HandLandmarker, FilesetResolver } from "./lib/vision_bundle.mjs";
-
-const v = document.getElementById("v"), c = document.getElementById("c"), ctx = c.getContext("2d");
-const st = document.getElementById("status"), stats = document.getElementById("stats"), err = document.getElementById("err");
-const LINKS = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
-
-// Qo'lni bilakka nisbatan markazlash va o'lchamga normallash (63 son)
-export function normalize(lm){
-  const w = lm[0], s = Math.hypot(lm[9].x-w.x, lm[9].y-w.y, lm[9].z-w.z) || 1;
-  const out = [];
-  for (const p of lm) out.push((p.x-w.x)/s, (p.y-w.y)/s, (p.z-w.z)/s);
-  return out;
-}
-
+import {HandLandmarker,FilesetResolver} from "./lib/vision_bundle.mjs";
+const $=id=>document.getElementById(id), sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const WORDS="salom,rahmat,ha,yo'q,iltimos,men,siz,yordam,yaxshi,xayr,ona,ota,aka,opa,do'st,oila,uy,maktab,ish,suv,non,ovqat,kechirasiz,xush kelibsiz,qalaysiz,ismim,tushunmadim,tushundim,ko'p,oz,katta,kichik,bugun,ertaga,kecha,pul,shifokor,kasal,og'riq,qayerda,qachon,nima,kim,nega,yaxshi emas,kerak,xohlayman,boraman,kel,to'xta".split(",");
+const T={
+uz:{home:"🏠 Asosiy",learn:"📚 O'rganish",set:"⚙️ Sozlamalar",all:"🔊 Hammasini o'qish",teach:"So'z o'rgatish (har so'zga 10-15 namuna)",rec:"● Namuna yozish",del:"So'zni o'chirish",vids:"Ibrat Farzandlari videolari",add:"Qo'shish",search:"YouTube'da qidirish",theme:"Mavzu",font:"Shrift hajmi",ui:"Ilova tili",tts:"Ovoz tili",auto:"Avtomatik o'qish",hands:"Qo'llar soni",reset:"Barcha namunalarni o'chirish",empty:"Imo-ishora ko'rsating — so'zlar shu yerda paydo bo'ladi"},
+ru:{home:"🏠 Главная",learn:"📚 Обучение",set:"⚙️ Настройки",all:"🔊 Озвучить всё",teach:"Обучение слову (10-15 образцов)",rec:"● Записать образец",del:"Удалить слово",vids:"Видео Ibrat Farzandlari",add:"Добавить",search:"Искать на YouTube",theme:"Тема",font:"Размер шрифта",ui:"Язык приложения",tts:"Язык голоса",auto:"Автоозвучка",hands:"Количество рук",reset:"Удалить все образцы",empty:"Покажите жест — слова появятся здесь"},
+en:{home:"🏠 Home",learn:"📚 Learn",set:"⚙️ Settings",all:"🔊 Read all",teach:"Teach a word (10-15 samples)",rec:"● Record sample",del:"Delete word",vids:"Ibrat Farzandlari videos",add:"Add",search:"Search YouTube",theme:"Theme",font:"Font size",ui:"App language",tts:"Voice language",auto:"Auto-read",hands:"Hands",reset:"Delete all samples",empty:"Show a sign — words appear here"}};
+const S={theme:"dark",font:18,lang:"uz",tts:"uz-UZ",hands:2,facing:"user",auto:true,videos:[],...JSON.parse(localStorage.getItem("imo-s")||"{}")};
+const save=()=>localStorage.setItem("imo-s",JSON.stringify(S));
+// IndexedDB: namunalar
+const idb=new Promise((res,rej)=>{const r=indexedDB.open("imo",1);r.onupgradeneeded=()=>r.result.createObjectStore("w");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+const idbGet=async k=>{const d=await idb;return new Promise(r=>{const q=d.transaction("w").objectStore("w").get(k);q.onsuccess=()=>r(q.result)})};
+const idbSet=async(k,v)=>{const d=await idb;return new Promise(r=>{const t=d.transaction("w","readwrite");t.objectStore("w").put(v,k);t.oncomplete=r})};
+let DB={},THR={},W=[],hl,stream,paused=false,rec=null;const buf=[];
+const v=$("v"),c=$("c"),ctx=c.getContext("2d"),msg=t=>$("st").textContent=t;
+// Ovoz
+async function speak(t){try{const P=window.Capacitor?.Plugins?.TextToSpeech;if(P)await P.speak({text:t,lang:S.tts,rate:.9});else{const u=new SpeechSynthesisUtterance(t);u.lang=S.tts;speechSynthesis.speak(u)}}catch(e){msg("Ovoz: "+(e.message||e))}}
+// Sozlamalar va til
+function apply(){document.documentElement.dataset.theme=S.theme;$("main").style.setProperty("--fs",S.font+"px");
+document.querySelectorAll("[data-i]").forEach(e=>e.textContent=T[S.lang][e.dataset.i]);
+$("sth").value=S.theme;$("sfs").value=S.font;$("sui").value=S.lang;$("stt").value=S.tts;$("sh").value=S.hands;$("sa").checked=S.auto;render()}
+[["sth","theme"],["sui","lang"],["stt","tts"]].forEach(([i,k])=>$(i).onchange=e=>{S[k]=e.target.value;save();apply()});
+$("sfs").oninput=e=>{S.font=+e.target.value;save();apply()};
+$("sh").onchange=e=>{S.hands=+e.target.value;save();hl?.setOptions({numHands:S.hands})};
+$("sa").onchange=e=>{S.auto=e.target.checked;save()};
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button,section").forEach(x=>x.classList.remove("on"));b.classList.add("on");$(b.dataset.t).classList.add("on")});
+// Gap
+function render(){const s=$("sent");s.innerHTML="";if(!W.length){s.textContent=T[S.lang].empty;s.style.color="var(--mu)";return}s.style.color="";
+W.forEach(w=>{const c=document.createElement("span");c.className="chip";c.append(w);const b=document.createElement("button");b.textContent="🔊";b.onclick=()=>speak(w);c.append(b);s.append(c)})}
+function addWord(w){W.push(w);render();if(S.auto)speak(w)}
+$("all").onclick=()=>W.length&&speak(W.join(" "));$("undo").onclick=()=>{W.pop();render()};$("clr").onclick=()=>{W=[];render()};
+// Belgilar
+function norm(lm){const w=lm[0],s=Math.hypot(lm[9].x-w.x,lm[9].y-w.y,lm[9].z-w.z)||1,o=[];for(const p of lm)o.push((p.x-w.x)/s,(p.y-w.y)/s,(p.z-w.z)/s);return o}
+function feat(res){const f=new Float32Array(130);res.landmarks.slice().sort((a,b)=>a[0].x-b[0].x).slice(0,2).forEach((lm,i)=>{f.set(norm(lm),i*65);f[i*65+63]=lm[0].x;f[i*65+64]=lm[0].y});return f}
+function resample(fr,N=12){const o=new Float32Array(N*130);for(let i=0;i<N;i++)o.set(fr[Math.round(i*(fr.length-1)/(N-1))].f,i*130);return o}
+function dist(a,b){let s=0;for(let i=0;i<a.length;i++){const d=a[i]-b[i];s+=d*d}return Math.sqrt(s/a.length)}
+function rebuildThr(){THR={};for(const w in DB){const a=DB[w];if(a.length<3){THR[w]=.45;continue}let t=0;a.forEach((x,i)=>{let m=1e9;a.forEach((y,j)=>{if(i!==j)m=Math.min(m,dist(x,y))});t+=m});THR[w]=2*t/a.length+.08}}
+function classify(){const n=performance.now(),win=buf.filter(f=>f.t>n-1600);if(win.length<8||win.filter(f=>f.h).length<win.length*.6)return null;
+const q=resample(win),r=[];for(const w in DB){let m=1e9;for(const s of DB[w])m=Math.min(m,dist(q,s));if(DB[w].length)r.push([w,m])}
+if(!r.length)return null;r.sort((a,b)=>a[1]-b[1]);const[w,d]=r[0],d2=r[1]?.[1];return{w,d,ok:d<THR[w]&&(d2===undefined||d<.85*d2)}}
+let cand=null,cn=0,ct=0,lastW="",lastT=0;
+setInterval(()=>{if(rec||paused)return;const r=classify();if(!r){cand=null;return}$("dbg").textContent=r.w+" · "+r.d.toFixed(2);if(!r.ok){cand=null;return}
+const n=performance.now();if(r.w===cand&&n-ct<700)cn++;else{cand=r.w;cn=1}ct=n;
+if(cn>=2&&!(r.w===lastW&&n-lastT<2500)){lastW=r.w;lastT=n;cn=0;addWord(r.w)}},250);
+// O'rgatish
+const curW=()=>$("wcus").value.trim()||$("wsel").value;
+function cnt(){$("wcnt").textContent=curW()+": "+(DB[curW()]?.length||0)+" / 10-15"}
+function refreshSel(){const cur=$("wsel").value;$("wsel").innerHTML="";[...new Set([...WORDS,...Object.keys(DB)])].forEach(w=>{const o=document.createElement("option");o.value=w;o.textContent=w+" ("+(DB[w]?.length||0)+")";$("wsel").append(o)});$("wsel").value=cur||WORDS[0];cnt();rebuildThr()}
+$("wsel").onchange=cnt;$("wcus").oninput=cnt;
+$("brec").onclick=async()=>{if(rec)return;const w=curW();for(let i=3;i>0;i--){msg(w+": "+i);await sleep(1000)}
+msg("● "+w);rec=[];await sleep(1600);const fr=rec;rec=null;
+if(fr.length<8||fr.filter(f=>f.h).length<fr.length*.5){msg("Qo'l ko'rinmadi, qayta urining");return}
+(DB[w]??=[]).push(resample(fr));await idbSet("db",DB);$("wcus").value="";refreshSel();$("wsel").value=w;cnt();msg("✔ "+w)};
+$("bdel").onclick=async()=>{delete DB[curW()];await idbSet("db",DB);refreshSel()};
+$("rst").onclick=async()=>{if(confirm("?")){DB={};await idbSet("db",DB);refreshSel()}};
+// Videolar
+function vids(){const l=$("vl");l.innerHTML="";S.videos.forEach((id,i)=>{const a=document.createElement("a");a.target="_blank";a.href="https://www.youtube.com/watch?v="+id;a.innerHTML='<img src="https://img.youtube.com/vi/'+id+'/hqdefault.jpg">';l.append(a);const x=document.createElement("button");x.className="g";x.textContent="✕";x.onclick=()=>{S.videos.splice(i,1);save();vids()};l.append(x)})}
+$("vadd").onclick=()=>{const m=$("vurl").value.match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([\w-]{11})/);if(m){S.videos.push(m[1]);save();$("vurl").value="";vids()}};
+// Kamera
+async function cam(){stream?.getTracks().forEach(t=>t.stop());
+stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:S.facing},width:{ideal:480},height:{ideal:360},frameRate:{ideal:30}},audio:false});
+v.srcObject=stream;await v.play();c.width=v.videoWidth;c.height=v.videoHeight;$("cam").classList.toggle("m",S.facing==="user");buf.length=0}
+$("flip").onclick=async()=>{S.facing=S.facing==="user"?"environment":"user";save();try{await cam()}catch(e){msg("Kamera: "+e.message)}};
+$("pz").onclick=()=>{paused=!paused;$("pz").textContent=paused?"▶":"⏸"};
+const LINKS=[[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
 async function start(){
-  try{
-    const fileset = await FilesetResolver.forVisionTasks("./wasm");
-    const make = delegate => HandLandmarker.createFromOptions(fileset, {
-      baseOptions:{ modelAssetPath:"./models/hand_landmarker.task", delegate },
-      runningMode:"VIDEO", numHands:2
-    });
-    let hl, mode = "GPU";
-    try{ hl = await make("GPU"); } catch(e){ mode = "CPU"; hl = await make("CPU"); }
-
-    const stream = await navigator.mediaDevices.getUserMedia({
-      video:{ facingMode:"user", width:{ideal:640}, height:{ideal:480}, frameRate:{ideal:30} }, audio:false
-    });
-    v.srcObject = stream;
-    await v.play();
-    c.width = v.videoWidth; c.height = v.videoHeight;
-    st.textContent = "Tayyor — qo'lingizni ko'rsating (" + mode + ")";
-
-    let last = -1, frames = 0, t0 = performance.now(), fps = 0;
-    function loop(){
-      if (v.currentTime !== last){
-        last = v.currentTime;
-        const res = hl.detectForVideo(v, performance.now());
-        ctx.clearRect(0,0,c.width,c.height);
-        for (const lm of res.landmarks){
-          ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 3;
-          for (const [a,b] of LINKS){
-            ctx.beginPath(); ctx.moveTo(lm[a].x*c.width, lm[a].y*c.height);
-            ctx.lineTo(lm[b].x*c.width, lm[b].y*c.height); ctx.stroke();
-          }
-          ctx.fillStyle = "#fff";
-          for (const p of lm){ ctx.beginPath(); ctx.arc(p.x*c.width, p.y*c.height, 4, 0, 7); ctx.fill(); }
-        }
-        frames++;
-        const now = performance.now();
-        if (now - t0 >= 1000){ fps = frames; frames = 0; t0 = now; }
-        stats.textContent = "✋ " + res.landmarks.length + " qo'l · " + fps + " kadr/s";
-      }
-      requestAnimationFrame(loop);
-    }
-    loop();
-  }catch(e){
-    err.textContent = "Xato: " + (e.message || e);
-    st.textContent = "";
-  }
-}
+try{DB=(await idbGet("db"))||{};apply();refreshSel();vids();
+const fs=await FilesetResolver.forVisionTasks("./wasm");
+const make=d=>HandLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:"./models/hand_landmarker.task",delegate:d},runningMode:"VIDEO",numHands:S.hands});
+try{hl=await make("GPU")}catch(e){hl=await make("CPU")}
+await cam();msg("Tayyor");
+let last=-1,fr=0,t0=performance.now(),fps=0;
+(function loop(){if(!paused&&v.currentTime!==last){last=v.currentTime;
+const res=hl.detectForVideo(v,performance.now());ctx.clearRect(0,0,c.width,c.height);
+const f={t:performance.now(),f:feat(res),h:res.landmarks.length>0};buf.push(f);if(rec)rec.push(f);while(buf[0]&&buf[0].t<f.t-2500)buf.shift();
+for(const lm of res.landmarks){ctx.strokeStyle="#38bdf8";ctx.lineWidth=3;for(const[a,b]of LINKS){ctx.beginPath();ctx.moveTo(lm[a].x*c.width,lm[a].y*c.height);ctx.lineTo(lm[b].x*c.width,lm[b].y*c.height);ctx.stroke()}
+ctx.fillStyle="#fff";for(const p of lm){ctx.beginPath();ctx.arc(p.x*c.width,p.y*c.height,4,0,7);ctx.fill()}}
+fr++;if(f.t-t0>=1000){fps=fr;fr=0;t0=f.t}$("fp").textContent="✋"+res.landmarks.length+" · "+fps}
+requestAnimationFrame(loop)})();
+}catch(e){msg("Xato: "+(e.message||e))}}
 start();
-</script>
-</body>
-</html>
+</script></body></html>
