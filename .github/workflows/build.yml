@@ -54,8 +54,7 @@ jobs:
         run: |
           set -e
           npx cap add android
-          sed -i 's#</manifest>#<uses-permission android:name="android.permission.CAMERA" /><uses-feature android:name="android.hardware.camera" android:required="false" /></manifest>#' android/app/src/main/AndroidManifest.xml
-          grep -q "android.permission.CAMERA" android/app/src/main/AndroidManifest.xml
+          sed -i 's#</manifest>#<uses-permission android:name="android.permission.CAMERA" /><uses-feature android:name="android.hardware.camera" android:required="false" /><queries><intent><action android:name="android.intent.action.TTS_SERVICE" /></intent></queries></manifest>#' android/app/src/main/AndroidManifest.xml          grep -q "android.permission.CAMERA" android/app/src/main/AndroidManifest.xml
           npx cap sync android
 
       - name: APK yig'ish
