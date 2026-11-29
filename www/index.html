@@ -26,7 +26,7 @@ nav button{flex:1;background:none;color:var(--mu);border-radius:0;padding:14px 4
 nav button.on{color:var(--ac);font-weight:700}
 select,input[type=text],input[type=range]{width:100%;font:inherit;padding:10px;border-radius:10px;border:1px solid #8886;background:var(--bg);color:var(--tx);margin:6px 0}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}
-.vid img{width:100%;border-radius:12px;margin-top:8px}
+#vl img{width:100%;border-radius:12px;margin-top:8px}
 </style></head><body>
 <div id="cam"><video id="v" autoplay playsinline muted></video><canvas id="c"></canvas>
 <div id="bar"><span class="pill" id="st">…</span><span class="pill" id="fp"></span><span class="sp"></span>
@@ -42,10 +42,18 @@ select,input[type=text],input[type=range]{width:100%;font:inherit;padding:10px;b
 <select id="wsel"></select><input type="text" id="wcus" placeholder="+ o'z so'zingiz">
 <div class="row"><button id="brec" data-i="rec"></button><button class="g" id="bdel" data-i="del"></button></div>
 <p id="wcnt" style="color:var(--mu)"></p></div>
+<div class="card"><b data-i="vtrain"></b>
+<input type="file" id="vfile" accept="video/*">
+<div id="vfw" style="display:none">
+<video id="vf" controls playsinline muted style="width:100%;border-radius:12px;margin-top:8px"></video>
+<p style="color:var(--mu);font-size:13px" data-i="vhint"></p>
+<button id="vgrab" data-i="vgrab"></button></div></div>
 <div class="card"><b data-i="vids"></b>
 <input type="text" id="vurl" placeholder="https://youtube.com/watch?v=...">
 <div class="row"><button id="vadd" data-i="add"></button>
-<a class="btn g" target="_blank" href="https://www.youtube.com/channel/UCXWJUwy494Iekp_zXIEfSSg">Ibrat Farzandlari kanali</a><div id="vl"></div></div>
+<a class="btn g" target="_blank" href="https://www.youtube.com/channel/UCXWJUwy494Iekp_zXIEfSSg">Ibrat Farzandlari kanali</a>
+<a class="btn g" target="_blank" href="https://www.youtube.com/results?search_query=ibrat+farzandlari+imo+ishora+tili" data-i="search"></a></div>
+<div id="vl"></div></div>
 </section>
 <section id="set"><div class="card">
 <div data-i="theme"></div><select id="sth"><option value="dark">🌙</option><option value="light">☀️</option></select>
@@ -54,7 +62,7 @@ select,input[type=text],input[type=range]{width:100%;font:inherit;padding:10px;b
 <div data-i="tts"></div><select id="stt"><option>uz-UZ</option><option>ru-RU</option><option>en-US</option><option>tr-TR</option></select>
 <div data-i="hands"></div><select id="sh"><option>1</option><option>2</option></select>
 <label><input type="checkbox" id="sa"> <span data-i="auto"></span></label></div>
-<button class="g" id="ttest">🔊 Ovozni sinash</button>
+<div class="row"><button class="g" id="ttest">🔊 Ovozni sinash</button><button class="g" id="rst" data-i="reset"></button></div></section>
 </div>
 <nav><button class="on" data-t="home" data-i="home"></button><button data-t="learn" data-i="learn"></button><button data-t="set" data-i="set"></button></nav>
 <script type="module">
@@ -62,21 +70,21 @@ import {HandLandmarker,FilesetResolver} from "./lib/vision_bundle.mjs";
 const $=id=>document.getElementById(id), sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const WORDS="salom,rahmat,ha,yo'q,iltimos,men,siz,yordam,yaxshi,xayr,ona,ota,aka,opa,do'st,oila,uy,maktab,ish,suv,non,ovqat,kechirasiz,xush kelibsiz,qalaysiz,ismim,tushunmadim,tushundim,ko'p,oz,katta,kichik,bugun,ertaga,kecha,pul,shifokor,kasal,og'riq,qayerda,qachon,nima,kim,nega,yaxshi emas,kerak,xohlayman,boraman,kel,to'xta".split(",");
 const T={
-uz:{home:"🏠 Asosiy",learn:"📚 O'rganish",set:"⚙️ Sozlamalar",all:"🔊 Hammasini o'qish",teach:"So'z o'rgatish (har so'zga 10-15 namuna)",rec:"● Namuna yozish",del:"So'zni o'chirish",vids:"Ibrat Farzandlari videolari",add:"Qo'shish",search:"YouTube'da qidirish",theme:"Mavzu",font:"Shrift hajmi",ui:"Ilova tili",tts:"Ovoz tili",auto:"Avtomatik o'qish",hands:"Qo'llar soni",reset:"Barcha namunalarni o'chirish",empty:"Imo-ishora ko'rsating — so'zlar shu yerda paydo bo'ladi"},
-ru:{home:"🏠 Главная",learn:"📚 Обучение",set:"⚙️ Настройки",all:"🔊 Озвучить всё",teach:"Обучение слову (10-15 образцов)",rec:"● Записать образец",del:"Удалить слово",vids:"Видео Ibrat Farzandlari",add:"Добавить",search:"Искать на YouTube",theme:"Тема",font:"Размер шрифта",ui:"Язык приложения",tts:"Язык голоса",auto:"Автоозвучка",hands:"Количество рук",reset:"Удалить все образцы",empty:"Покажите жест — слова появятся здесь"},
-en:{home:"🏠 Home",learn:"📚 Learn",set:"⚙️ Settings",all:"🔊 Read all",teach:"Teach a word (10-15 samples)",rec:"● Record sample",del:"Delete word",vids:"Ibrat Farzandlari videos",add:"Add",search:"Search YouTube",theme:"Theme",font:"Font size",ui:"App language",tts:"Voice language",auto:"Auto-read",hands:"Hands",reset:"Delete all samples",empty:"Show a sign — words appear here"}};
+uz:{home:"🏠 Asosiy",learn:"📚 O'rganish",set:"⚙️ Sozlamalar",all:"🔊 Hammasini o'qish",teach:"Kameradan o'rgatish (10-15 namuna)",rec:"● Namuna yozish",del:"So'zni o'chirish",vtrain:"Videodan o'rgatish",vhint:"Yuqoridan so'zni tanlang. Videoni ishora boshlanadigan joyga olib boring va tugmani bosing (1,6 soniya o'qiladi). Bitta so'zga 5-10 xil video/joydan namuna oling.",vgrab:"● Shu joydan namuna olish",vids:"Ibrat Farzandlari videolari",add:"Qo'shish",search:"YouTube'da qidirish",theme:"Mavzu",font:"Shrift hajmi",ui:"Ilova tili",tts:"Ovoz tili",auto:"Avtomatik o'qish",hands:"Qo'llar soni",reset:"Barcha namunalarni o'chirish",empty:"Imo-ishora ko'rsating — so'zlar shu yerda paydo bo'ladi"},
+ru:{home:"🏠 Главная",learn:"📚 Обучение",set:"⚙️ Настройки",all:"🔊 Озвучить всё",teach:"Обучение с камеры (10-15 образцов)",rec:"● Записать образец",del:"Удалить слово",vtrain:"Обучение по видео",vhint:"Выберите слово выше, перемотайте видео к началу жеста и нажмите кнопку (читается 1,6 с). Берите 5-10 образцов на слово.",vgrab:"● Взять образец отсюда",vids:"Видео Ibrat Farzandlari",add:"Добавить",search:"Искать на YouTube",theme:"Тема",font:"Размер шрифта",ui:"Язык приложения",tts:"Язык голоса",auto:"Автоозвучка",hands:"Количество рук",reset:"Удалить все образцы",empty:"Покажите жест — слова появятся здесь"},
+en:{home:"🏠 Home",learn:"📚 Learn",set:"⚙️ Settings",all:"🔊 Read all",teach:"Teach from camera (10-15 samples)",rec:"● Record sample",del:"Delete word",vtrain:"Teach from video",vhint:"Pick a word above, seek the video to the start of the sign and press the button (reads 1.6 s). Take 5-10 samples per word.",vgrab:"● Capture sample here",vids:"Ibrat Farzandlari videos",add:"Add",search:"Search YouTube",theme:"Theme",font:"Font size",ui:"App language",tts:"Voice language",auto:"Auto-read",hands:"Hands",reset:"Delete all samples",empty:"Show a sign — words appear here"}};
 const S={theme:"dark",font:18,lang:"uz",tts:"uz-UZ",hands:2,facing:"user",auto:true,videos:[],...JSON.parse(localStorage.getItem("imo-s")||"{}")};
 const save=()=>localStorage.setItem("imo-s",JSON.stringify(S));
-// IndexedDB: namunalar
 const idb=new Promise((res,rej)=>{const r=indexedDB.open("imo",1);r.onupgradeneeded=()=>r.result.createObjectStore("w");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
 const idbGet=async k=>{const d=await idb;return new Promise(r=>{const q=d.transaction("w").objectStore("w").get(k);q.onsuccess=()=>r(q.result)})};
 const idbSet=async(k,v)=>{const d=await idb;return new Promise(r=>{const t=d.transaction("w","readwrite");t.objectStore("w").put(v,k);t.oncomplete=r})};
-let DB={},THR={},W=[],hl,stream,paused=false,rec=null;const buf=[];
+let DB={},THR={},W=[],hl,stream,paused=false,rec=null,vproc=false;const buf=[];
 const v=$("v"),c=$("c"),ctx=c.getContext("2d"),msg=t=>$("st").textContent=t;
 // Ovoz
 const TTS=window.Capacitor?.registerPlugin?.("TextToSpeech");
 async function speak(t){try{if(TTS){await TTS.speak({text:t,lang:S.tts,rate:0.9,pitch:1,volume:1,category:"ambient"})}else{const u=new SpeechSynthesisUtterance(t);u.lang=S.tts;speechSynthesis.speak(u)}}catch(e){msg("Ovoz xatosi: "+(e.message||e))}}
-$("ttest").onclick=()=>speak("Salom");// Sozlamalar va til
+$("ttest").onclick=()=>speak("Salom");
+// Sozlamalar
 function apply(){document.documentElement.dataset.theme=S.theme;$("main").style.setProperty("--fs",S.font+"px");
 document.querySelectorAll("[data-i]").forEach(e=>e.textContent=T[S.lang][e.dataset.i]);
 $("sth").value=S.theme;$("sfs").value=S.font;$("sui").value=S.lang;$("stt").value=S.tts;$("sh").value=S.hands;$("sa").checked=S.auto;render()}
@@ -100,21 +108,31 @@ function classify(){const n=performance.now(),win=buf.filter(f=>f.t>n-1600);if(w
 const q=resample(win),r=[];for(const w in DB){let m=1e9;for(const s of DB[w])m=Math.min(m,dist(q,s));if(DB[w].length)r.push([w,m])}
 if(!r.length)return null;r.sort((a,b)=>a[1]-b[1]);const[w,d]=r[0],d2=r[1]?.[1];return{w,d,ok:d<THR[w]&&(d2===undefined||d<.85*d2)}}
 let cand=null,cn=0,ct=0,lastW="",lastT=0;
-setInterval(()=>{if(rec||paused)return;const r=classify();if(!r){cand=null;return}$("dbg").textContent=r.w+" · "+r.d.toFixed(2);if(!r.ok){cand=null;return}
+setInterval(()=>{if(rec||paused||vproc)return;const r=classify();if(!r){cand=null;return}$("dbg").textContent=r.w+" · "+r.d.toFixed(2);if(!r.ok){cand=null;return}
 const n=performance.now();if(r.w===cand&&n-ct<700)cn++;else{cand=r.w;cn=1}ct=n;
 if(cn>=2&&!(r.w===lastW&&n-lastT<2500)){lastW=r.w;lastT=n;cn=0;addWord(r.w)}},250);
-// O'rgatish
+// O'rgatish (kamera)
 const curW=()=>$("wcus").value.trim()||$("wsel").value;
 function cnt(){$("wcnt").textContent=curW()+": "+(DB[curW()]?.length||0)+" / 10-15"}
 function refreshSel(){const cur=$("wsel").value;$("wsel").innerHTML="";[...new Set([...WORDS,...Object.keys(DB)])].forEach(w=>{const o=document.createElement("option");o.value=w;o.textContent=w+" ("+(DB[w]?.length||0)+")";$("wsel").append(o)});$("wsel").value=cur||WORDS[0];cnt();rebuildThr()}
+async function saveSample(w,fr,tag){if(fr.length<8||fr.filter(f=>f.h).length<fr.length*.5){msg("Qo'l topilmadi, qayta urining");return}
+(DB[w]??=[]).push(resample(fr));await idbSet("db",DB);$("wcus").value="";refreshSel();$("wsel").value=w;cnt();msg("✔ "+w+tag)}
 $("wsel").onchange=cnt;$("wcus").oninput=cnt;
-$("brec").onclick=async()=>{if(rec)return;const w=curW();for(let i=3;i>0;i--){msg(w+": "+i);await sleep(1000)}
-msg("● "+w);rec=[];await sleep(1600);const fr=rec;rec=null;
-if(fr.length<8||fr.filter(f=>f.h).length<fr.length*.5){msg("Qo'l ko'rinmadi, qayta urining");return}
-(DB[w]??=[]).push(resample(fr));await idbSet("db",DB);$("wcus").value="";refreshSel();$("wsel").value=w;cnt();msg("✔ "+w)};
+$("brec").onclick=async()=>{if(rec||vproc)return;const w=curW();for(let i=3;i>0;i--){msg(w+": "+i);await sleep(1000)}
+msg("● "+w);rec=[];await sleep(1600);const fr=rec;rec=null;await saveSample(w,fr,"")};
 $("bdel").onclick=async()=>{delete DB[curW()];await idbSet("db",DB);refreshSel()};
 $("rst").onclick=async()=>{if(confirm("?")){DB={};await idbSet("db",DB);refreshSel()}};
-// Videolar
+// Videodan o'rgatish
+const vf=$("vf");
+$("vfile").onchange=e=>{const f=e.target.files[0];if(!f)return;vf.src=URL.createObjectURL(f);$("vfw").style.display="block"};
+$("vgrab").onclick=async()=>{if(vproc||rec||!vf.src||!hl)return;const w=curW(),t0=vf.currentTime,fr=[];
+vproc=true;msg("Video: "+w);vf.muted=true;vf.playbackRate=.5;let lt=-1;
+try{await vf.play();
+await new Promise(done=>{const step=()=>{if(vf.ended||vf.paused||vf.currentTime-t0>=1.6){done();return}
+if(vf.currentTime!==lt){lt=vf.currentTime;const res=hl.detectForVideo(vf,performance.now());fr.push({t:performance.now(),f:feat(res),h:res.landmarks.length>0})}
+requestAnimationFrame(step)};step()})}catch(e){msg("Video xato: "+(e.message||e))}
+vf.pause();vproc=false;await saveSample(w,fr," (video)")};
+// Videolar ro'yxati
 function vids(){const l=$("vl");l.innerHTML="";S.videos.forEach((id,i)=>{const a=document.createElement("a");a.target="_blank";a.href="https://www.youtube.com/watch?v="+id;a.innerHTML='<img src="https://img.youtube.com/vi/'+id+'/hqdefault.jpg">';l.append(a);const x=document.createElement("button");x.className="g";x.textContent="✕";x.onclick=()=>{S.videos.splice(i,1);save();vids()};l.append(x)})}
 $("vadd").onclick=()=>{const m=$("vurl").value.match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([\w-]{11})/);if(m){S.videos.push(m[1]);save();$("vurl").value="";vids()}};
 // Kamera
@@ -131,7 +149,7 @@ const make=d=>HandLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:"
 try{hl=await make("GPU")}catch(e){hl=await make("CPU")}
 await cam();msg("Tayyor");
 let last=-1,fr=0,t0=performance.now(),fps=0;
-(function loop(){if(!paused&&v.currentTime!==last){last=v.currentTime;
+(function loop(){if(!paused&&!vproc&&v.currentTime!==last){last=v.currentTime;
 const res=hl.detectForVideo(v,performance.now());ctx.clearRect(0,0,c.width,c.height);
 const f={t:performance.now(),f:feat(res),h:res.landmarks.length>0};buf.push(f);if(rec)rec.push(f);while(buf[0]&&buf[0].t<f.t-2500)buf.shift();
 for(const lm of res.landmarks){ctx.strokeStyle="#38bdf8";ctx.lineWidth=3;for(const[a,b]of LINKS){ctx.beginPath();ctx.moveTo(lm[a].x*c.width,lm[a].y*c.height);ctx.lineTo(lm[b].x*c.width,lm[b].y*c.height);ctx.stroke()}
