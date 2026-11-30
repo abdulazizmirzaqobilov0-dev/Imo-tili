@@ -1,2 +1,82 @@
-node_modules
-android
+name: Build APK
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Gradle keshi
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('package.json') }}
+          restore-keys: gradle-${{ runner.os }}-
+
+      - name: Paketlarni o'rnatish
+        run: npm install --no-audit --no-fund
+
+      - name: MediaPipe fayllarini tayyorlash
+        run: |
+          set -e
+          mkdir -p www/lib www/wasm www/models
+          cp node_modules/@mediapipe/tasks-vision/vision_bundle.mjs www/lib/
+          cp node_modules/@mediapipe/tasks-vision/wasm/* www/wasm/
+          curl -fL --retry 5 --retry-delay 3 -o www/models/hand_landmarker.task https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task
+          test "$(stat -c%s www/models/hand_landmarker.task)" -gt 1000000
+          ls -la www/lib www/wasm www/models
+
+      - name: Android loyihasini qo'shish
+        run: |
+          set -e
+          npx cap add android
+          sed -i 's#</manifest>#<uses-permission android:name="android.permission.CAMERA" /><uses-feature android:name="android.hardware.camera" android:required="false" /><queries><intent><action android:name="android.intent.action.TTS_SERVICE" /></intent></queries></manifest>#' android/app/src/main/AndroidManifest.xml
+          grep -q "android.permission.CAMERA" android/app/src/main/AndroidManifest.xml
+          npx cap sync android
+
+      - name: APK yig'ish
+        run: |
+          set -e
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk ../imo-tili.apk
+
+      - name: Artifact sifatida saqlash
+        uses: actions/upload-artifact@v4
+        with:
+          name: imo-tili-apk
+          path: imo-tili.apk
+          retention-days: 30
+
+      - name: Releases bo'limiga joylash
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: Imo-tili build ${{ github.run_number }}
+          prerelease: true
+          files: imo-tili.apk
