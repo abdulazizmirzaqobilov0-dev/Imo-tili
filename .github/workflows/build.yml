@@ -21,9 +21,9 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 21
@@ -38,7 +38,8 @@ jobs:
           restore-keys: gradle-${{ runner.os }}-
 
       - name: Paketlarni o'rnatish
-      run: npm install --no-audit --no-fund --legacy-peer-deps
+        run: npm install --no-audit --no-fund
+
       - name: MediaPipe fayllarini tayyorlash
         run: |
           set -e
@@ -53,7 +54,8 @@ jobs:
         run: |
           set -e
           npx cap add android
-          sed -i 's#</manifest>#<uses-permission android:name="android.permission.CAMERA" /><uses-feature android:name="android.hardware.camera" android:required="false" /><queries><intent><action android:name="android.intent.action.TTS_SERVICE" /></intent></queries></manifest>#' android/app/src/main/AndroidManifest.xml          grep -q "android.permission.CAMERA" android/app/src/main/AndroidManifest.xml
+          sed -i 's#</manifest>#<uses-permission android:name="android.permission.CAMERA" /><uses-feature android:name="android.hardware.camera" android:required="false" /><queries><intent><action android:name="android.intent.action.TTS_SERVICE" /></intent></queries></manifest>#' android/app/src/main/AndroidManifest.xml
+          grep -q "android.permission.CAMERA" android/app/src/main/AndroidManifest.xml
           npx cap sync android
 
       - name: APK yig'ish
